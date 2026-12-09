@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Protect My Bag
 
-## Getting Started
+**Long Tail · Consumer Apps track** — downside protection for Solana holders without Greeks.
 
-First, run the development server:
+Cap max loss on SOL / ETH / BTC using live Derive put asks + CoinGecko spot and historical OHLC. Connect a Solana wallet to value your bag. Share a Blink that records the quote as a Solana memo (honestly labeled — it does not buy the Derive put).
+
+## Quick start
 
 ```bash
+cp .env.example .env.local
+# set COINGECKO_API_KEY=… (Analyst plan)
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm test
+npm run check-secrets
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## How CoinGecko API is used
 
-## Learn More
+| Endpoint | Why |
+| --- | --- |
+| `GET /simple/price` | Live USD spot for SOL/ETH/BTC |
+| `GET /onchain/wallets/{address}/balances?networks=solana` | Portfolio valuation after wallet connect |
+| `GET /coins/{id}/ohlc` | Historical close-to-close drawdown context for the chosen tenor |
 
-To learn more about Next.js, take a look at the following resources:
+All CoinGecko calls run **server-side** only (`COINGECKO_API_KEY` never ships to the browser).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Attribution in UI footer: **Data provided by CoinGecko**.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## How Solana is used
 
-## Deploy on Vercel
+- Phantom / Solflare wallet connect (wallet-adapter)
+- Live Solana portfolio balances via CoinGecko onchain wallets API
+- Solana Actions / Blink at `/api/actions/protect` + `/actions.json`
+  - External link → Derive options UI
+  - Transaction → Memo Program record of the quote (not a put purchase)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Demo script (< 3 minutes)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Connect Phantom (or paste nothing and still load a SOL quote).
+2. Show wallet holdings valued in USD (CoinGecko).
+3. Set slider to 10% / 7 days → read the plain-English card (all-in worst case from live Derive ask).
+4. Toggle Pro view → greeks from Derive.
+5. Open Blink / Sign memo — explain it records the quote on Solana.
+
+## Screenshots
+
+Add 2–4 screenshots under `docs/` before submission:
+
+- `docs/01-wallet-scan.png`
+- `docs/02-protection-card.png`
+- `docs/03-pro-view.png`
+
+## Env
+
+See `.env.example`.
