@@ -1,8 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --background: #09090b;
-  --foreground: #fafafa;
+  --ink: #141714;
+  --paper: #f3f0e8;
+  --surface: #faf8f3;
+  --text: var(--ink);
+  --muted: #6f6a60;
+  --line: #ddd6c8;
+  --protected: #0f6e56;
+  --loss: #8f3d32;
+  --background: var(--paper);
+  --foreground: var(--ink);
 }
 
 @theme inline {
@@ -10,18 +18,108 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-newsreader);
+}
+
+html {
+  background: var(--paper);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--paper);
+  color: var(--ink);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
+button,
+input {
+  font: inherit;
+}
+
+::selection {
+  background: #d7e6dc;
+}
+
+.figure {
+  font-family: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.num {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--protected);
+  outline-offset: 2px;
+}
+
 .wallet-adapter-button {
-  background-color: #10b981 !important;
-  color: #000 !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 8px !important;
+  height: 34px !important;
+  line-height: 32px !important;
+  font-family: var(--font-geist-sans), system-ui, sans-serif !important;
   font-weight: 600 !important;
-  border-radius: 0.75rem !important;
-  height: 42px !important;
+  font-size: 13px !important;
+  padding: 0 12px !important;
+  transition: background 160ms ease !important;
+}
+
+.wallet-adapter-button-trigger {
+  background: var(--surface) !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+  width: auto !important;
+}
+
+.wallet-adapter-button:not([disabled]):hover {
+  background: #fff !important;
+}
+
+.wallet-adapter-button:not([disabled]):focus-visible {
+  outline: 2px solid var(--protected) !important;
+  outline-offset: 2px !important;
+}
+
+.wallet-adapter-modal-wrapper {
+  background: var(--surface) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 12px 40px rgba(20, 23, 20, 0.12) !important;
+  font-family: var(--font-geist-sans), system-ui, sans-serif !important;
+}
+
+.wallet-adapter-modal-title,
+.wallet-adapter-modal-button-close svg {
+  color: var(--ink) !important;
+  fill: var(--ink) !important;
+}
+
+.wallet-adapter-modal-list .wallet-adapter-button {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  height: 48px !important;
+  line-height: 48px !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  color: var(--ink) !important;
+}
+
+.wallet-adapter-modal-list .wallet-adapter-button:not([disabled]):hover {
+  background: var(--paper) !important;
+}
+
+.wallet-adapter-modal-list-more {
+  color: var(--muted) !important;
+}
+
+.wallet-adapter-modal-list-more svg {
+  fill: var(--muted) !important;
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import { WalletProviders } from "@/components/WalletProviders";
 import "./globals.css";
 
@@ -13,19 +13,26 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Protect My Bag",
   description:
-    "Downside protection for Solana holders — options without the Greeks. Powered by CoinGecko + Derive.",
+    "Set a floor under SOL, ETH, or BTC, and see the worst recent drop on the rest of the bag.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-zinc-950 text-zinc-100">
+      <body className="flex min-h-full flex-col">
         <WalletProviders>{children}</WalletProviders>
       </body>
     </html>

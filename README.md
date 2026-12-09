@@ -20,6 +20,10 @@ npm test
 npm run check-secrets
 ```
 
+## Host
+
+`npm run dev` is enough for a local judge. To publish, run `npx vercel` from this folder and set `COINGECKO_API_KEY` on the host. Do not put the key in the client.
+
 ## How CoinGecko API is used
 
 | Endpoint | Why |
@@ -42,11 +46,10 @@ Attribution in UI footer: **Data provided by CoinGecko**.
 
 ## Demo script (< 3 minutes)
 
-1. Connect Phantom (or paste nothing and still load a SOL quote).
-2. Show wallet holdings valued in USD (CoinGecko).
-3. Set slider to 10% / 7 days → read the plain-English card (all-in worst case from live Derive ask).
-4. Toggle Pro view → greeks from Derive.
-5. Open Blink / Sign memo — explain it records the quote on Solana.
+1. Connect a wallet, or type an amount. The bag lists every Solana holding. SOL, Wormhole ETH, and Portal WBTC get a put quote. Anything else shows the worst recent drop and says there is no listed put.
+2. Read the sentence: what it costs, the capped loss, and whether that cap is tighter than the recent drop.
+3. Save this quote. The preview is the memo. The Blink stores it and does not buy the put.
+4. Open Derive only if you want the listed contract.
 
 ## Screenshots
 

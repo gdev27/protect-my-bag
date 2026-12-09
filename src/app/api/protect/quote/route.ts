@@ -4,21 +4,64 @@ import {
   expiryToYyyymmdd,
   getOptionTickers,
   listOptionInstruments,
+  type DeriveTicker,
 } from "@/lib/derive";
 import {
-  pickExpiryUnix,
   pickPutForTargetLoss,
   plainEnglishProtection,
+  ohlcHistoryDays,
+  rankExpiriesByTenor,
   worstCloseToCloseDrawdown,
   type ListedPut,
 } from "@/lib/protection";
-
 
 const CG_IDS: Record<string, string> = {
   SOL: "solana",
   ETH: "ethereum",
   BTC: "bitcoin",
 };
+
+function finiteOrNull(value: string | undefined): number | null {
+  if (value == null) return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+function executablePuts(
+  instruments: Awaited<ReturnType<typeof listOptionInstruments>>,
+  tickers: Record<string, DeriveTicker>,
+  expiryUnix: number,
+): ListedPut[] {
+  const puts: ListedPut[] = [];
+  for (const instrument of instruments) {
+    const details = instrument.option_details;
+    if (!details || details.option_type !== "P" || details.expiry !== expiryUnix) continue;
+    const ticker = tickers[instrument.instrument_name];
+    if (!ticker) continue;
+    const ask = ticker.a != null ? Number(ticker.a) : Number.NaN;
+    if (!(ask > 0)) continue;
+    puts.push({
+      instrumentName: instrument.instrument_name,
+      strike: Number(details.strike),
+      ask,
+      bid: ticker.b != null ? Number(ticker.b) : null,
+      expiryUnix,
+      index: ticker.I != null ? Number(ticker.I) : null,
+      minimumAmount: finiteOrNull(instrument.minimum_amount),
+      amountStep: finiteOrNull(instrument.amount_step),
+      greeks: ticker.option_pricing
+        ? {
+            delta: ticker.option_pricing.d,
+            theta: ticker.option_pricing.t,
+            gamma: ticker.option_pricing.g,
+            vega: ticker.option_pricing.v,
+            iv: ticker.option_pricing.i,
+          }
+        : undefined,
+    });
+  }
+  return puts;
+}
 
 export async function GET(req: NextRequest) {
   const currency = (req.nextUrl.searchParams.get("currency") ?? "SOL").toUpperCase();
@@ -42,57 +85,47 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Spot unavailable from CoinGecko" }, { status: 502 });
     }
 
-    const expiries = instruments
-      .map((i) => i.option_details?.expiry)
-      .filter((e): e is number => typeof e === "number");
-    const expiryUnix = pickExpiryUnix(expiries, tenorDays);
-    if (!expiryUnix) {
+    const ranked = rankExpiriesByTenor(
+      instruments
+        .map((instrument) => instrument.option_details?.expiry)
+        .filter((expiry): expiry is number => typeof expiry === "number"),
+      tenorDays,
+    );
+    if (ranked.length === 0) {
       return NextResponse.json({ error: "No Derive expiries available" }, { status: 502 });
     }
-    const yyyymmdd = expiryToYyyymmdd(expiryUnix);
-    const tickers = await getOptionTickers(currency, yyyymmdd);
 
-    const puts: ListedPut[] = [];
-    for (const inst of instruments) {
-      const od = inst.option_details;
-      if (!od || od.option_type !== "P" || od.expiry !== expiryUnix) continue;
-      const t = tickers[inst.instrument_name];
-      if (!t) continue;
-      const ask = t.a != null ? Number(t.a) : NaN;
-      if (!(ask > 0)) continue;
-      puts.push({
-        instrumentName: inst.instrument_name,
-        strike: Number(od.strike),
-        ask,
-        bid: t.b != null ? Number(t.b) : null,
-        expiryUnix,
-        index: t.I != null ? Number(t.I) : null,
-        greeks: t.option_pricing
-          ? {
-              delta: t.option_pricing.d,
-              theta: t.option_pricing.t,
-              gamma: t.option_pricing.g,
-              vega: t.option_pricing.v,
-              iv: t.option_pricing.i,
-            }
-          : undefined,
-      });
+    let expiryUnix: number | null = null;
+    let yyyymmdd = 0;
+    let puts: ListedPut[] = [];
+    for (const candidate of ranked.slice(0, 8)) {
+      const date = expiryToYyyymmdd(candidate);
+      const tickers = await getOptionTickers(currency, date);
+      const nextPuts = executablePuts(instruments, tickers, candidate);
+      if (nextPuts.length === 0) continue;
+      expiryUnix = candidate;
+      yyyymmdd = date;
+      puts = nextPuts;
+      break;
     }
 
-    const picked = pickPutForTargetLoss(puts, spot, targetLossPct / 100);
-    if (!picked) {
-      return NextResponse.json({
-        error: "No executable puts for this expiry",
-        spot,
-        expiryUnix,
-        putCount: puts.length,
-      }, { status: 502 });
+    const picked = expiryUnix != null ? pickPutForTargetLoss(puts, spot, targetLossPct / 100) : null;
+    if (!picked || expiryUnix == null) {
+      return NextResponse.json(
+        {
+          error: "No executable puts for this expiry",
+          spot,
+          expiryUnix,
+          putCount: puts.length,
+        },
+        { status: 502 },
+      );
     }
 
+    const historyWindowDays = ohlcHistoryDays(tenorDays);
     let histDrawdown: number | null = null;
     try {
-      const ohlcDays = Math.max(90, tenorDays * 4);
-      const ohlc = await coinOhlc(cgId, ohlcDays);
+      const ohlc = await coinOhlc(cgId, historyWindowDays);
       histDrawdown = worstCloseToCloseDrawdown(ohlc, tenorDays);
     } catch {
       histDrawdown = null;
@@ -120,11 +153,15 @@ export async function GET(req: NextRequest) {
       ask: picked.put.ask,
       bid: picked.put.bid,
       allInWorstCasePct: picked.allIn * 100,
+      targetGapPct: picked.allIn * 100 - targetLossPct,
+      minimumAmount: picked.put.minimumAmount ?? null,
+      amountStep: picked.put.amountStep ?? null,
       strikePctBelowSpot,
       historicalWorstDrawdownPct: histDrawdown != null ? histDrawdown * 100 : null,
+      historyWindowDays,
       sentence,
       greeks: picked.put.greeks ?? null,
-      deriveUrl: `https://app.derive.xyz/options?currency=${currency}`,
+      deriveUrl: `https://app.derive.xyz/trade/options?symbol=${encodeURIComponent(currency)}`,
       attribution: "Data provided by CoinGecko",
     });
   } catch (e) {
@@ -134,4 +171,3 @@ export async function GET(req: NextRequest) {
     );
   }
 }
-

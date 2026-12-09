@@ -3,6 +3,8 @@ const BASE = "https://api.derive.xyz/v3";
 export type DeriveInstrument = {
   instrument_name: string;
   is_active: boolean;
+  minimum_amount?: string;
+  amount_step?: string;
   option_details?: {
     index: string;
     expiry: number;

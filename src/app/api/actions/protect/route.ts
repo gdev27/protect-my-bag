@@ -6,6 +6,7 @@ import {
 } from "@solana/web3.js";
 import { NextRequest } from "next/server";
 import { ACTIONS_CORS_HEADERS, actionsOptions } from "@/lib/actions";
+import { quoteMemo } from "@/lib/protection";
 
 
 const MEMO_PROGRAM_ID = new PublicKey(
@@ -30,6 +31,17 @@ export async function GET(req: NextRequest) {
   const instrument = req.nextUrl.searchParams.get("instrument") ?? "";
   const allIn = req.nextUrl.searchParams.get("allIn") ?? "";
   const premium = req.nextUrl.searchParams.get("premium") ?? "";
+  const worst = req.nextUrl.searchParams.get("worst") ?? "";
+  const listed = req.nextUrl.searchParams.get("listed") ?? "";
+  const action = new URL(`${base}/api/actions/protect`);
+  action.searchParams.set("currency", currency);
+  action.searchParams.set("targetLossPct", targetLossPct);
+  action.searchParams.set("tenorDays", tenorDays);
+  action.searchParams.set("instrument", instrument);
+  action.searchParams.set("allIn", allIn);
+  action.searchParams.set("premium", premium);
+  if (worst) action.searchParams.set("worst", worst);
+  if (listed) action.searchParams.set("listed", listed);
 
   return Response.json(
     {
@@ -46,12 +58,12 @@ export async function GET(req: NextRequest) {
           {
             type: "external-link",
             label: "Open Derive options",
-            href: `https://app.derive.xyz/options?currency=${encodeURIComponent(currency)}`,
+            href: `https://app.derive.xyz/trade/options?symbol=${encodeURIComponent(currency)}`,
           },
           {
             type: "transaction",
             label: "Sign quote memo",
-            href: `${base}/api/actions/protect?currency=${encodeURIComponent(currency)}&targetLossPct=${encodeURIComponent(targetLossPct)}&tenorDays=${encodeURIComponent(tenorDays)}&instrument=${encodeURIComponent(instrument)}&allIn=${encodeURIComponent(allIn)}&premium=${encodeURIComponent(premium)}`,
+            href: action.toString(),
           },
         ],
       },
@@ -75,16 +87,17 @@ export async function POST(req: NextRequest) {
     const allIn = req.nextUrl.searchParams.get("allIn") ?? "n/a";
     const premium = req.nextUrl.searchParams.get("premium") ?? "n/a";
     const tenorDays = req.nextUrl.searchParams.get("tenorDays") ?? "n/a";
-
-    const memo = [
-      "ProtectMyBag quote RECORD (not a put purchase)",
-      `asset=${currency}`,
-      `instrument=${instrument}`,
-      `allInPct=${allIn}`,
-      `premiumUsd=${premium}`,
-      `tenorDays=${tenorDays}`,
-      "spot+options data: CoinGecko + Derive",
-    ].join(" | ");
+    const listed = req.nextUrl.searchParams.get("listed") !== "0";
+    const worstPct = req.nextUrl.searchParams.get("worst") ?? undefined;
+    const memo = quoteMemo({
+      listed,
+      asset: currency,
+      tenorDays,
+      instrument,
+      allIn,
+      premium,
+      worstPct,
+    });
 
     const rpc =
       process.env.SOLANA_RPC_URL ?? "https://api.mainnet-beta.solana.com";
