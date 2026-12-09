@@ -1,6 +1,5 @@
 import { ACTIONS_CORS_HEADERS, actionsOptions } from "@/lib/actions";
 
-export const dynamic = "force-dynamic";
 
 export function OPTIONS() {
   return actionsOptions();
@@ -23,3 +22,4 @@ export function GET() {
     { headers: ACTIONS_CORS_HEADERS },
   );
 }
+

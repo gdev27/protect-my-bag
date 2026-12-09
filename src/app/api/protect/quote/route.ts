@@ -13,8 +13,6 @@ import {
   type ListedPut,
 } from "@/lib/protection";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
 
 const CG_IDS: Record<string, string> = {
   SOL: "solana",
@@ -136,3 +134,4 @@ export async function GET(req: NextRequest) {
     );
   }
 }
+

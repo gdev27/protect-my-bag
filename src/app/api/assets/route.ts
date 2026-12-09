@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 import { currenciesWithLiveOptions } from "@/lib/derive";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
 
 const CANDIDATES = ["SOL", "ETH", "BTC"];
 
@@ -17,3 +15,4 @@ export async function GET() {
     );
   }
 }
+

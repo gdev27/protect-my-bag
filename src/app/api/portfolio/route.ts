@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { walletBalances } from "@/lib/coingecko";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   const address = req.nextUrl.searchParams.get("address");
@@ -42,3 +40,4 @@ export async function GET(req: NextRequest) {
     );
   }
 }
+

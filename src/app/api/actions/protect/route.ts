@@ -7,8 +7,6 @@ import {
 import { NextRequest } from "next/server";
 import { ACTIONS_CORS_HEADERS, actionsOptions } from "@/lib/actions";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
 
 const MEMO_PROGRAM_ID = new PublicKey(
   "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr",
@@ -122,3 +120,4 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
