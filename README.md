@@ -22,7 +22,9 @@ npm run check-secrets
 
 ## Host
 
-`npm run dev` is enough for a local judge. To publish, run `npx vercel` from this folder and set `COINGECKO_API_KEY` on the host. Do not put the key in the client.
+Live app: https://protect-my-bag.vercel.app
+
+`npm run dev` is enough for a local judge. `COINGECKO_API_KEY` stays on the host.
 
 ## How CoinGecko API is used
 
