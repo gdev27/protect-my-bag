@@ -271,6 +271,9 @@ export function ProtectApp() {
         })
       : null;
 
+  const amountUnit = historyPick?.symbol ?? currency;
+  const amountSpot = historyPick ? (historyQuote?.spot ?? historyPick.priceUsd) : (activeQuote?.spot ?? null);
+
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-5 py-8 sm:px-8 sm:py-12">
       <header className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
@@ -373,20 +376,20 @@ export function ProtectApp() {
               <input
                 inputMode="decimal"
                 autoComplete="off"
-                aria-label={`Amount of ${currency}`}
+                aria-label={`Amount of ${amountUnit}`}
                 value={amountText}
                 placeholder="0"
                 onChange={(event) => setAmountText(event.target.value)}
                 className="num w-full bg-transparent px-3 py-2.5 text-lg outline-none"
               />
-              <span className="pr-3 text-sm text-[var(--muted)]">{currency}</span>
+              <span className="pr-3 text-sm text-[var(--muted)]">{amountUnit}</span>
             </div>
-            {activeQuote && quantity != null ? (
-              <p className="mt-2 text-sm text-[var(--muted)]">{money(quantity * activeQuote.spot)} today</p>
+            {quantity != null && amountSpot != null ? (
+              <p className="mt-2 text-sm text-[var(--muted)]">{money(quantity * amountSpot)} today</p>
             ) : quantity == null ? (
               <p className="mt-2 text-sm text-[var(--loss)]">Enter an amount greater than zero.</p>
             ) : null}
-            {walletQty != null && (
+            {walletQty != null && historyPick == null && (
               <button
                 type="button"
                 onClick={() => setAmountText(formatAmountInput(walletQty))}
