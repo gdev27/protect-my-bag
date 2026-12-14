@@ -735,15 +735,23 @@ function HistoryAnswer({
 }) {
   const worst = quote?.historicalWorstDrawdownPct;
   const bagSentence =
-    quote && quantity != null && quote.spot != null && quote.historicalWorstDrawdownPct != null
+    quote && quantity != null && quote.spot != null && worst != null
       ? unlistedSentence({
           symbol: pick.symbol,
           tenorDays,
           windowDays: quote.historyWindowDays,
-          worstPct: quote.historicalWorstDrawdownPct,
-          worstUsd: quantity * quote.spot * (quote.historicalWorstDrawdownPct / 100),
+          worstPct: worst,
+          worstUsd: quantity * quote.spot * (worst / 100),
         })
-      : quote?.sentence;
+      : !loading
+        ? unlistedSentence({
+            symbol: pick.symbol,
+            tenorDays,
+            windowDays: quote?.historyWindowDays ?? 90,
+            worstPct: null,
+            worstUsd: null,
+          })
+        : null;
   const memo = quoteMemo({
     listed: false,
     asset: pick.symbol,

@@ -69,25 +69,62 @@ export function simplePrice(ids: string[], vs: string[] = ["usd"]) {
   });
 }
 
-export type WalletBalances = {
-  data?: Array<{
-    attributes?: {
-      token_address?: string;
-      symbol?: string;
-      name?: string;
-      decimals?: number;
-      amount?: string;
-      price_usd?: string;
-      value_usd?: string;
-    };
-  }>;
+export type WalletHolding = {
+  tokenAddress: string | null;
+  symbol: string;
+  name: string | null;
+  amount: number | null;
+  priceUsd: number | null;
+  valueUsd: number | null;
 };
 
-export function walletBalances(address: string) {
-  return cgFetch<WalletBalances>(`/onchain/wallets/${address}/balances`, {
+type WalletRow = {
+  token_address?: string;
+  address?: string;
+  symbol?: string;
+  name?: string;
+  amount?: string | number;
+  balance?: string | number;
+  price_usd?: string | number;
+  value_usd?: string | number;
+  attributes?: WalletRow;
+};
+
+function asNumber(value: string | number | undefined): number | null {
+  if (value == null || value === "") return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+function walletRows(raw: unknown): WalletRow[] {
+  if (!raw || typeof raw !== "object") return [];
+  const data = (raw as { data?: unknown }).data;
+  if (Array.isArray(data)) return data as WalletRow[];
+  const balances = (data as { attributes?: { balances?: unknown } } | undefined)?.attributes?.balances;
+  return Array.isArray(balances) ? (balances as WalletRow[]) : [];
+}
+
+/** CoinGecko has returned both a list of token rows and one wallet object with `balances`. */
+export function holdingsFromWalletPayload(raw: unknown): WalletHolding[] {
+  return walletRows(raw).map((row) => {
+    const item = row.attributes ?? row;
+    return {
+      tokenAddress: item.token_address ?? item.address ?? null,
+      symbol: item.symbol?.trim() || item.name?.trim() || "Token",
+      name: item.name ?? null,
+      amount: asNumber(item.amount ?? item.balance),
+      priceUsd: asNumber(item.price_usd),
+      valueUsd: asNumber(item.value_usd),
+    };
+  });
+}
+
+export async function walletBalances(address: string): Promise<WalletHolding[]> {
+  const raw = await cgFetch<unknown>(`/onchain/wallets/${address}/balances`, {
     ttlMs: 30_000,
     searchParams: { networks: "solana" },
   });
+  return holdingsFromWalletPayload(raw);
 }
 
 /** OHLC candles: [timestamp_ms, open, high, low, close] */

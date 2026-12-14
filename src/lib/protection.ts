@@ -280,11 +280,12 @@ export function unlistedSentence(args: {
 const WORMHOLE_ETH = "7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs";
 const PORTAL_WBTC = "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh";
 const NATIVE_SOL = "So11111111111111111111111111111111111111112";
+const SYSTEM_SOL = "11111111111111111111111111111111";
 
 export function deriveCurrencyForHolding(symbol: string, mint: string | null): "SOL" | "ETH" | "BTC" | null {
   if (mint === WORMHOLE_ETH) return "ETH";
   if (mint === PORTAL_WBTC) return "BTC";
-  if (mint === NATIVE_SOL) return "SOL";
+  if (mint === NATIVE_SOL || mint === SYSTEM_SOL) return "SOL";
   const upper = symbol.trim().toUpperCase();
   if (upper === "SOL" || upper === "WSOL") return "SOL";
   return null;

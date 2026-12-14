@@ -53,9 +53,9 @@ Attribution in UI footer: **Data provided by CoinGecko**.
 3. Save this quote. The preview is the memo. The Blink stores it and does not buy the put.
 4. Open Derive only if you want the listed contract.
 
-## Screenshots
+The recording is [docs/demo.mp4](docs/demo.mp4).
 
-Add 2–4 screenshots under `docs/` before submission:
+## Screenshots
 
 - `docs/01-wallet-scan.png`
 - `docs/02-protection-card.png`

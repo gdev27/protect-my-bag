@@ -190,6 +190,7 @@ describe("plainEnglishProtection", () => {
 describe("bag mapping and unlisted copy", () => {
   it("maps native SOL and the wrapped ETH and BTC mints", () => {
     expect(deriveCurrencyForHolding("SOL", null)).toBe("SOL");
+    expect(deriveCurrencyForHolding("SOL", "11111111111111111111111111111111")).toBe("SOL");
     expect(deriveCurrencyForHolding("ETH", "7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs")).toBe("ETH");
     expect(deriveCurrencyForHolding("WBTC", "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh")).toBe("BTC");
     expect(deriveCurrencyForHolding("BONK", "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263")).toBeNull();

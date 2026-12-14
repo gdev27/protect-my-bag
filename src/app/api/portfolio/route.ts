@@ -8,21 +8,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Invalid Solana address" }, { status: 400 });
   }
   try {
-    const raw = await walletBalances(address);
-    const holdings = (raw.data ?? [])
-      .map((row) => {
-        const a = row.attributes ?? {};
-        const valueUsd = a.value_usd != null ? Number(a.value_usd) : null;
-        const amount = a.amount != null ? Number(a.amount) : null;
-        return {
-          tokenAddress: a.token_address ?? null,
-          symbol: a.symbol ?? "?",
-          name: a.name ?? null,
-          amount,
-          priceUsd: a.price_usd != null ? Number(a.price_usd) : null,
-          valueUsd,
-        };
-      })
+    const holdings = (await walletBalances(address))
       .filter((h) => h.valueUsd == null || h.valueUsd > 0.01)
       .sort((a, b) => (b.valueUsd ?? 0) - (a.valueUsd ?? 0));
 
